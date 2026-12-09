@@ -1,0 +1,7 @@
+n=7 D=40 F=4 L_B=16 D/tau=2.71 pg=0.001 pb=0.3 pbar=0.015: #cfg=9139 best=2.0064% (1, 1, 1) g=37 | contiguous rank=1 2.0064% | max-stride=2.1546% | worst=2.1552% (11, 10, 11) g=8 | 2nd=2.0173% (2, 1, 1) g=36 (52s)
+n=7 D=60 F=4 L_B=16 D/tau=4.07 pg=0.001 pb=0.3 pbar=0.015: #cfg=32509 best=1.6894% (1, 1, 1) g=57 | contiguous rank=1 1.6894% | max-stride=1.8549% | worst=1.8551% (16, 15, 16) g=13 | 2nd=1.6992% (2, 1, 1) g=56 (230s)
+n=7 D=30 F=5 L_B=8 D/tau=4.22 pg=0.001 pb=0.3 pbar=0.015: #cfg=23751 best=2.0751% (1, 1, 1, 1) g=26 | contiguous rank=1 2.0751% | max-stride=2.2622% | worst=2.2623% (6, 6, 7, 6) g=5 | 2nd=2.0925% (1, 1, 1, 2) g=25 (136s)
+n=7 D=48 F=4 L_B=8 D/tau=6.75 pg=0.001 pb=0.3 pbar=0.015: #cfg=16215 best=1.6189% (1, 1, 1) g=45 | contiguous rank=1 1.6189% | max-stride=1.7744% | worst=1.7744% (12, 13, 12) g=11 | 2nd=1.6337% (1, 1, 2) g=44 (77s)
+n=7 D=40 F=4 L_B=16 D/tau=3.48 pg=0.1 pb=0.5 pbar=0.2: #cfg=9139 best=83.0634% (1, 1, 1) g=37 | contiguous rank=1 83.0634% | max-stride=86.2074% | worst=86.2124% (10, 11, 10) g=9 | 2nd=83.2903% (1, 1, 2) g=36 (46s)
+n=7 D=40 F=4 L_B=16 D/tau=2.66 pg=0.0 pb=0.5 pbar=0.015: #cfg=9139 best=1.9237% (1, 1, 1) g=37 | contiguous rank=1 1.9237% | max-stride=2.3192% | worst=2.3207% (11, 10, 11) g=8 | 2nd=1.9525% (1, 1, 2) g=36 (45s)
+n=15 D=32 F=4 L_B=8 D/tau=4.50 pg=0.001 pb=0.3 pbar=0.015: #cfg=4495 best=7.1463% (1, 1, 1) g=29 | contiguous rank=1 7.1463% | max-stride=7.8380% | worst=7.8380% (8, 8, 8) g=8 | 2nd=7.1839% (29, 1, 1) g=1 (1020s)

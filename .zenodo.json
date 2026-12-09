@@ -1,0 +1,30 @@
+{
+  "title": "Exact frame error rate of block-interleaved codes over Gilbert-Elliott channels: code and results",
+  "upload_type": "software",
+  "description": "Code and computed results for the manuscript 'Exact frame error rate of block-interleaved codes over Gilbert-Elliott channels: polynomial-time evaluation and consequences for interleaver design' (Y. Liu, submitted to Physical Communication). The scripts compute the exact frame error rate of bounded-distance-decoded codewords on the rows of a block interleaver over a two-state Gilbert-Elliott channel and reproduce every number, table and data figure of the manuscript.",
+  "creators": [
+    {
+      "name": "Liu, Yede",
+      "orcid": "0009-0004-1760-860X",
+      "affiliation": "Sichuan Normal University"
+    }
+  ],
+  "access_right": "open",
+  "license": "agpl-3.0-only",
+  "keywords": [
+    "Gilbert-Elliott channel",
+    "interleaving",
+    "frame error rate",
+    "ARQ",
+    "interleaver design",
+    "lumpability",
+    "GRAND"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/liuyede447/exact-fer-interleaved-ge",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

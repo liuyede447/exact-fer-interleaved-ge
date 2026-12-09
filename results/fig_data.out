@@ -1,0 +1,8 @@
+indep Hamming(7,4)
+indep BCH(15,7)
+indep Golay(23,12)
+indep BCH(31,21)
+depth Hamming(7,4)
+depth BCH(15,11)
+depth BCH(15,7)
+depth Golay(23,12)
