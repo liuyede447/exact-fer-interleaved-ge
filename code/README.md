@@ -37,8 +37,10 @@ All scripts are plain Python, run from this folder, and write their results to
 | Fig. 4 (independence approximation) | `fig_data.py indep`, `indep_gap.py` | `indep_grid.csv` |
 | Fig. 5, Table 2 (depth, endpoint test) | `fig_data.py depth`, `depth_table.py`, `depth_cert_exact.py`, `depth_cert_rounding.py` | `depth_coeffs.csv`, `depth_cert_exact.csv`, `depth_cert_strict.csv` |
 | Fig. 6 (depth selection) | `crosslayer_design.py` | `crosslayer_design.csv` |
-| Fig. 7, Table 3 (retry limit) | `harq_exact.py` (`--fine-depths` for the finer depth grid), `mc_arq.py` | `harq_exact.csv`, `harq_exact_finegrid.csv`, `harq_points.csv`, `harq_frontier.csv`, `mc_arq.csv` |
-| Tables 4–5 (row assignment) | `row_exhaustive_table.py`, `row_local_search.py`, `row_search2.py` | `row_exhaustive_table.csv`, `row_local_search.out`, `row_search2.out` |
+| Table 3, Table S7 (Markov approximations of Moltchanov et al. 2018) | `correlated_baselines.py` | `baseline_design.csv` |
+| Proposition 4 (numerical checks), Table S8 | `retry_theory_checks.py` | `retry_limits.csv` |
+| Fig. 7, Table 4 (retry limit) | `harq_exact.py` (`--fine-depths` for the finer depth grid), `mc_arq.py` | `harq_exact.csv`, `harq_exact_finegrid.csv`, `harq_points.csv`, `harq_frontier.csv`, `mc_arq.csv` |
+| Tables 5–6 (row assignment) | `row_exhaustive_table.py`, `row_local_search.py`, `row_search2.py` | `row_exhaustive_table.csv`, `row_local_search.out`, `row_search2.out` |
 | Fig. 8 (list decoder) | `grand_pb_sweep.py`, `grand_pb_sweep.py "BCH(63,45)"`, `grand_solid.py` (uses `grand_mo.py`), `grand_bounds.py` (two-sided bounds for the ideal decoder), `grand_verdicts.py` | `grand_pb_sweep.csv`, `grand_pb_sweep_63.csv`, `grand_bounds.csv`, `grand_bounds_solid.csv`, `grand_verdicts.csv`, `grand_solid_results.csv` |
 
 `make_tables.py`, `make_table_arq.py` and `grand_verdicts.py` write the LaTeX table bodies;

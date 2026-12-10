@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the associated manuscript and this release."
 title: "Exact frame error rate of block-interleaved codes over Gilbert-Elliott channels: code and results"
 type: software
-version: "1.0.0"
+version: "1.1.0"
 repository-code: "https://github.com/liuyede447/exact-fer-interleaved-ge"
 license: AGPL-3.0-only
 authors:

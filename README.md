@@ -6,7 +6,9 @@ and consequences for interleaver design*.
 
 - `code/` contains the solvers, experiments and table-generation scripts.
 - `results/` contains computed results, including the 226 strict endpoint certificates,
-  96 fixed-radius observations and 48 lower-error-rate designs.
+  96 fixed-radius observations and 48 lower-error-rate designs. Version 1.1.0 adds
+  three Markov baselines over 24 depth-selection designs and retry-limit checks
+  over 90 settings.
 - `figures/` contains the eight figure PDFs used in the revised manuscript.
 - `image2.6/` contains the plotting scripts and fixed input data for Figures 1–5, 7 and 8.
 - `nanobanana_figures/src/` supplies the plotting function used by `code/fig6_unified.py`.
