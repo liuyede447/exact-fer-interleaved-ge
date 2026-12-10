@@ -10,10 +10,10 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent)); sys.path.insert(0, str(HERE))
 import advanced_compute as ac  # noqa: E402
-from poly_exact import h_by_weight, type_transfer, apply_axis, binom_row  # noqa: E402
+from poly_exact import h_by_weight, type_transfer, apply_axis, binom_row, tail_bounds  # noqa: E402
 
 
-def fer_poly_direct(n, t, gaps, g, L_B, p_g=ac.PG_BASE, p_b=ac.PB_BASE, p_bar=ac.PBAR_BASE, tol=1e-30, return_kappa=False):
+def fer_poly_direct(n, t, gaps, g, L_B, p_g=ac.PG_BASE, p_b=ac.PB_BASE, p_bar=ac.PBAR_BASE, tol=1e-17, return_kappa=False):
     """return_kappa: also return kappa = A/FER, where A is the same recursion run on |alpha|,|beta|,|orbit
     coefficients| (all transfers are nonnegative), i.e. a bound on the sum of magnitudes of every product
     that enters the result.  Floating-point relative error is O(n F u kappa)."""
@@ -70,10 +70,11 @@ def fer_poly_direct(n, t, gaps, g, L_B, p_g=ac.PG_BASE, p_b=ac.PB_BASE, p_bar=ac
 
     total, abs_tot = orbit_terms(0, 0, 0, n)
     lg = lam ** g
+    R = tail_bounds(n, lg)  # same bound: per path, sum_i h_0..h_{i-1}(1-h_i) = 1 - prod h lies in [0, 1]
     for m in range(1, n):
-        lm = lg ** m
-        if abs(lm) < tol:
+        if R[m] <= tol * abs(total):
             break
+        lm = lg ** m
         for c in range(1, min(m, n - m) + 1):
             o, oa = orbit_terms(c, m - c, c, n - m - c)
             coef = comb(m - 1, c - 1) * comb(n - m, c) * lm

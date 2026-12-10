@@ -26,7 +26,8 @@ from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter  # noqa: 
 
 HERE = Path(__file__).resolve().parent
 RES = HERE.parent / "results"
-OUT = HERE.parent / "manuscript" / "figs"
+OUT = HERE.parent / "results" / "figs_previous"  # superseded set; the manuscript figures come from image2.6/ and fig6_unified.py
+OUT.mkdir(exist_ok=True)
 if not OUT.parent.exists():  # stand-alone code release: write to ../figures
     OUT = HERE.parent / "figures"
 sys.path.insert(0, str(HERE))
@@ -37,7 +38,7 @@ AUX = "#5B5FC7"
 REF, REF_DK = "#B7C2C6", "#8A979C"
 INK, INK2, GRID, AXIS = "#1A1A1A", "#5F6B70", "#E6E9EA", "#9AA5AA"
 
-COL1, COL2 = 3.35, 6.95  # inch
+COL1, COL2 = 3.35, 6.84  # inch; COL2 = cas-dc 	extwidth (494.5 pt), so figures print at 100 %
 
 plt.rcParams.update({
     "font.family": "sans-serif", "font.sans-serif": ["Arial", "DejaVu Sans"],
@@ -102,9 +103,10 @@ def fer_of_D(F, lam, A, Ds):
 def fig_runtime():
     data = rows("runtime.csv")
     codes = [("Hamming(7,4)", 1), ("BCH(15,7)", 2), ("Golay(23,12)", 3), ("BCH(31,21)", 2), ("BCH(63,51)", 2)]
-    fig, axs = plt.subplots(1, 5, figsize=(COL2, 2.05), sharey=True)
-    fig.subplots_adjust(left=0.075, right=0.995, bottom=0.2, top=0.76, wspace=0.12)
-    for ax, letter, (code, t) in zip(axs, "abcde", codes):
+    fig, axs = plt.subplots(2, 3, figsize=(COL2, 4.1))
+    fig.subplots_adjust(left=0.08, right=0.99, bottom=0.095, top=0.875, wspace=0.26, hspace=0.62)
+    axs = axs.ravel()
+    for k, (ax, letter, (code, t)) in enumerate(zip(axs, "abcde", codes)):
         rr = [r for r in data if r["code"] == code]
         F = np.array([int(r["F"]) for r in rr])
         dp = np.array([float(r["dp_s"]) for r in rr])
@@ -113,22 +115,42 @@ def fig_runtime():
         ok = np.isfinite(dp)
         ax.plot(F[ok], np.maximum(dp[ok], 1e-4), color=AUX, marker="o", ms=3.6, mec="white", mew=0.5, lw=1.4)
         ax.plot(F, po, color=EXACT, marker="s", ms=3.4, mec="white", mew=0.5, lw=1.6)
-        for f, s in zip(F[~ok], st[~ok]):
-            ax.plot([f, f], [3e2, 2e3], color=AUX, lw=0.8, ls=(0, (1.5, 1.5)))
-            ax.plot([f], [3e2], marker="x", ms=4.5, mew=1.1, color=AUX)
-            e = int(np.floor(np.log10(s)))
-            ax.annotate(rf"${s / 10 ** e:.1f}\times10^{{{e}}}$" + "\nstates", (f, 3e2), xytext=(0, -5),
-                        textcoords="offset points", ha="center", va="top", fontsize=6.3, color=AUX)
+        for f, s_ in zip(F[~ok], st[~ok]):
+            ax.plot([f], [1.2e3], marker="x", ms=4.5, mew=1.1, color=AUX, clip_on=False)
+            e = int(np.floor(np.log10(s_)))
+            ax.annotate(rf"${s_ / 10 ** e:.1f}\times10^{{{e}}}$", (f, 1.2e3), xytext=(0, -5),
+                        textcoords="offset points", ha="center", va="top", fontsize=7, color=AUX)
         ax.set_yscale("log"); logy(ax, subs=(1,))
-        ax.set_ylim(5e-4, 2.5e3)
-        ax.set_xlim(0, F.max() * 1.12)
+        ax.set_ylim(5e-4, 1.5e3)
+        ax.set_xlim(0, F.max() * 1.15)
         ax.set_xlabel("frame size $F$")
+        if k % 3 == 0:
+            ax.set_ylabel("running time (s)")
         panel(ax, letter, f"{code}, $t={t}$")
-    axs[0].set_ylabel("running time (s)")
+    # (f) scaling with the code length at F = 8
+    ax = axs[5]
+    ns = rows("n_scaling.csv")
+    n = np.array([int(r["n"]) for r in ns]); sec = np.array([float(r["seconds"]) for r in ns])
+    ax.plot(n, sec, color=EXACT, marker="s", ms=3.4, mec="white", mew=0.5, lw=1.6)
+    ref = sec[-2] * (n / n[-2]) ** 7
+    ax.plot(n, ref, color=REF_DK, lw=0.9, ls=(0, (3, 2)))
+    ax.text(44, sec[-2] * (40 / n[-2]) ** 7 * 0.7, r"$\propto n^7$", fontsize=7, color=INK2, ha="left", va="top")
+    for r_, x, y in zip(ns, n, sec):
+        if int(r_["n"]) in (63, 127):
+            ax.annotate(f"{float(r_['peak_mb']):.0f} MB", (x, y), xytext=(-4, 3), textcoords="offset points",
+                        ha="right", va="bottom", fontsize=7, color=INK2)
+    ax.set_xscale("log"); ax.set_yscale("log"); logy(ax, subs=(1,))
+    ax.set_xticks([7, 15, 31, 63, 127]); ax.set_xticklabels(["7", "15", "31", "63", "127"])
+    from matplotlib.ticker import NullLocator
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.set_ylim(2e-3, 5e3)
+    ax.set_xlabel("code length $n$")
+    panel(ax, "f", "lumped method, $F=8$")
     keys = [Line2D([], [], color=EXACT, marker="s", ms=3.4, mec="white", lw=1.6, label="lumped method (this paper)"),
             Line2D([], [], color=AUX, marker="o", ms=3.6, mec="white", lw=1.4,
                    label=r"chronological recursion, $2(t+1)^F$ states"),
-            Line2D([], [], color=AUX, marker="x", ls="none", ms=4.5, mew=1.1, label="recursion not feasible in memory")]
+            Line2D([], [], color=AUX, marker="x", ls="none", ms=4.5, mew=1.1,
+                   label="recursion not executed (states needed)")]
     fig.legend(handles=keys, loc="upper center", ncol=3, bbox_to_anchor=(0.53, 1.0))
     save(fig, "fig3_runtime")
 
@@ -138,7 +160,7 @@ def fig_indep():
     from matplotlib.gridspec import GridSpec
     grid = rows("indep_grid.csv")
     fig = plt.figure(figsize=(COL2, 2.55))
-    gs = GridSpec(1, 6, figure=fig, width_ratios=[2.35, 0.32, 1, 1, 1, 1], left=0.07, right=0.915,
+    gs = GridSpec(1, 6, figure=fig, width_ratios=[2.35, 0.62, 1, 1, 1, 1], left=0.07, right=0.915,
                   bottom=0.17, top=0.86, wspace=0.12)
     # (a) curves for the extreme case
     ax = fig.add_subplot(gs[0, 0])
@@ -211,7 +233,7 @@ def fig_depth():
     from matplotlib.gridspec import GridSpec
     polys = depth_polys()
     fig = plt.figure(figsize=(COL2, 2.75))
-    gs = GridSpec(1, 6, figure=fig, width_ratios=[2.1, 0.8, 1, 1, 1, 1], left=0.07, right=0.915,
+    gs = GridSpec(1, 6, figure=fig, width_ratios=[2.1, 1.12, 1, 1, 1, 1], left=0.07, right=0.905,
                   bottom=0.16, top=0.85, wspace=0.12)
     # (a) the mechanism: Hamming(7,4), F = 32
     ax = fig.add_subplot(gs[0, 0])
@@ -243,11 +265,11 @@ def fig_depth():
     ax.set_xlim(F / 1.12, 2048 * 1.12); ax.set_ylim(4.5, 10.8)
     ax.set_xlabel("interleaving depth $D$  ($D_{\\max}=2048$)"); ax.set_ylabel("frame error rate (%)")
     ax.text(0.03, 0.04, "$\\bullet$ endpoints  $\\bigcirc$ optimum  $\\blacktriangledown$ interior maximum",
-            transform=ax.transAxes, fontsize=6.6, color=INK2)
+            transform=ax.transAxes, fontsize=7, color=INK2)
     panel(ax, "a", "Hamming(7,4), $F=32$")
     # (b-e) which endpoint wins, over (D_max, L_B)
     cmap = LinearSegmentedColormap.from_list("ends", [AUX, "#C9CAEE", "#F4F5F5", "#A9D8D0", EXACT])
-    norm = TwoSlopeNorm(0, -np.log10(4), np.log10(4))
+    norm = TwoSlopeNorm(0, -2, 2)
     codes = [("Hamming(7,4)", 32), ("BCH(15,11)", 12), ("BCH(15,7)", 18), ("Golay(23,12)", 11)]
     Ls = sorted({L for (c, L) in polys})
     for k, ((code, F), letter) in enumerate(zip(codes, "bcde")):
@@ -262,7 +284,7 @@ def fig_depth():
                 seg = f[: d - F + 1]
                 # sanity: the minimum over F..D_max is attained at an endpoint (certified in results)
                 assert seg.min() >= min(seg[0], seg[-1]) - 1e-15
-                Z[i, j] = np.log10(seg[0] / seg[-1])  # > 0: deep end better
+                Z[i, j] = np.log2(seg[0] / seg[-1])  # > 0: deep end better
         Xe = np.concatenate([[F], np.sqrt(Dm[:-1] * Dm[1:]), [2048 * 1.05]])
         Ye = np.concatenate([[Ls[0] / 2 ** 0.25], np.sqrt(np.array(Ls[:-1]) * np.array(Ls[1:])), [Ls[-1] * 2 ** 0.25]])
         mesh = ax.pcolormesh(Xe, Ye, Z, cmap=cmap, norm=norm, shading="flat", rasterized=True)
@@ -282,14 +304,14 @@ def fig_depth():
         if k == 0:
             ax.set_ylabel("mean burst length $L_B$")
         ax.set_title(rf"$\bf{{{letter}}}$ {code}" + "\n" + f"$F={F}$", loc="left", pad=4, fontsize=7.5)
-    cax = fig.add_axes([0.93, 0.16, 0.012, 0.69])
-    cb = fig.colorbar(mesh, cax=cax, ticks=[-np.log10(4), -np.log10(2), 0, np.log10(2), np.log10(4)])
-    cb.ax.set_yticklabels(["4", "2", "1", "2", "4"]); cb.outline.set_visible(False)
+    cax = fig.add_axes([0.925, 0.16, 0.012, 0.69])
+    cb = fig.colorbar(mesh, cax=cax, ticks=[-2, -1, 0, 1, 2])
+    cb.ax.set_yticklabels(["$-2$", "$-1$", "0", "+1", "+2"]); cb.outline.set_visible(False)
     cb.ax.tick_params(length=2, labelsize=7)
-    cb.set_label("FER ratio of the losing endpoint", fontsize=7.5)
-    cb.ax.text(2.6, 1.02, "$D=D_{\\max}$\nbest", transform=cb.ax.transAxes, fontsize=6.5, color=EXACT_DK,
+    cb.set_label(r"$\log_2[\mathrm{FER}(F)/\mathrm{FER}(D_{\max})]$", fontsize=7.5)
+    cb.ax.text(2.6, 1.02, "$D=D_{\\max}$\nbest", transform=cb.ax.transAxes, fontsize=7, color=EXACT_DK,
                ha="center", va="bottom")
-    cb.ax.text(2.6, -0.02, "$D=F$\nbest", transform=cb.ax.transAxes, fontsize=6.5, color=AUX, ha="center", va="top")
+    cb.ax.text(2.6, -0.02, "$D=F$\nbest", transform=cb.ax.transAxes, fontsize=7, color=AUX, ha="center", va="top")
     save(fig, "fig5_depth")
 
 
@@ -318,7 +340,7 @@ def fig_design():
     ax.plot(ft, y, "o", ms=5.5, color=APPROX, mec="white", mew=0.7, zorder=3)
     ax.plot(fp, y, "D", ms=4.0, mfc="white", mec=APPROX, mew=1.0, zorder=3)
     for yi, a, b in zip(y, fe, ft):
-        ax.text(b * 1.06, yi + 0.32, f"{b / a:.2f}$\\times$", fontsize=6.5, color=APPROX, va="center")
+        ax.text(b * 1.06, yi + 0.32, f"{b / a:.2f}$\\times$", fontsize=7, color=APPROX, va="center")
     ax.set_xscale("log"); logx(ax)
     ax.set_xlim(4, 70)
     ax.set_yticks(y); ax.set_yticklabels(labels, fontsize=7)
@@ -329,7 +351,7 @@ def fig_design():
     panel(ax, "a", "FER: exact optimum vs. the depth the estimate picks", x=-0.02)
     bx.barh(y, lat, height=0.5, color=APPROX, alpha=0.85, zorder=2)
     for yi, v in zip(y, lat):
-        bx.text(v * 1.12, yi, f"{v:g}$\\times$", va="center", fontsize=6.8, color=INK)
+        bx.text(v * 1.12, yi, f"{v:g}$\\times$", va="center", fontsize=7, color=INK)
     bx.set_xscale("log"); bx.set_xlim(1, 900)
     bx.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
     bx.set_yticks(y); bx.set_yticklabels([]); bx.tick_params(axis="y", length=0)
@@ -351,12 +373,15 @@ def fig_grand():
     fig, axs = plt.subplots(1, 2, figsize=(COL2, 2.6))
     fig.subplots_adjust(left=0.075, right=0.985, bottom=0.165, top=0.78, wspace=0.2)
     solid = [r for r in rows("grand_solid_results.csv") if r["code"] == "BCH(63,45)"]
-    soft = [r for r in rows("grand_mo_results.csv") if r["code"] == "BCH(31,21)" and float(r["p_b"]) == 0.3]
+    soft = [r for r in rows("grand_pb_sweep.csv") if float(r["p_b"]) == 0.3 and float(r["p_g"]) == 1e-3]
+    vd = [r for r in rows("grand_verdicts.csv") if r["code"] == "BCH(31,21)" and float(r["p_b"]) == 0.3 and float(r["p_g"]) == 1e-3]
+    assert all(r["vs_DF"] == "-" for r in vd)  # ideal decoder certified worse everywhere
+    assert [r["L_B"] for r in rows("grand_bounds_solid.csv") if r["code"] == "BCH(63,45)" and r["vs_best"] == "+"][:2] == ["8", "16"]
     series = [("gk", "likelihood-ordered list decoder, no interleaver", AUX, "-", "o", 1.8),
               ("fer_bd_d1", "BD decoding, no interleaver", REF_DK, (0, (1, 1.5)), "s", 1.3),
               ("fer_bd_dF", "BD decoding, $D=F$", EXACT, (0, (4, 1.8)), "^", 1.5),
               ("fer_bd_best", r"BD decoding, best $D\leq2048$", EXACT_DK, "-", "D", 1.5)]
-    specs = [(axs[0], soft, "a", "soft bursts: BCH(31,21), $F=6$, $p_B=0.3$", "fer_grand_K100000"),
+    specs = [(axs[0], soft, "a", "soft bursts: BCH(31,21), $F=6$, $p_B=0.3$", "fer_list_all"),
              (axs[1], solid, "b", "solid bursts: BCH(63,45), $F=3$, $p_B=1$", "fer_Kall")]
     for ax, rr, letter, title, gk in specs:
         L = np.array([float(r["L_B"]) for r in rr])
@@ -370,14 +395,10 @@ def fig_grand():
         ax.set_xlabel("mean burst length $L_B$")
         panel(ax, letter, title)
     ax = axs[0]
-    ax.axvspan(8 * 2 ** 0.5, 1024 * 1.25, color="#F2F4F4", lw=0, zorder=0)
-    ax.text(0.62, 0.93, "not certified (candidate-pool truncation)", transform=ax.transAxes, ha="center",
-            va="top", fontsize=6.6, color=INK2)
-    ax.text(8.4, 7.9, "certified:\nlist decoder\nloses", fontsize=6.6, color=AUX, ha="left", va="center")
     ax = axs[1]
     ax.axvspan(8 / 1.25, 16 * 2 ** 0.5, color="#EEEEFA", lw=0, zorder=0)
     ax.set_ylim(0.5, 30)
-    ax.text(22, 0.55, "list decoder best", fontsize=6.6, color=AUX, va="bottom", ha="right")
+    ax.text(7.0, 4.6, "list decoder\nbest", fontsize=7, color=AUX, va="center", ha="left")
     axs[0].set_ylabel("frame error rate (%)")
     h, lab = axs[0].get_legend_handles_labels()
     fig.legend(h, lab, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.0))

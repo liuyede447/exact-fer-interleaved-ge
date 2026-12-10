@@ -55,8 +55,22 @@ def apply_axis(T, f, axis):
     return np.moveaxis(np.tensordot(T, f, axes=([1], [axis])), 0, axis)
 
 
-def fer_poly(n, t, gaps, g, L_B, p_g=ac.PG_BASE, p_b=ac.PB_BASE, p_bar=ac.PBAR_BASE, tol=1e-18, return_kappa=False):
-    """Exact FER for arbitrary within-column gaps and wrap gap g, O(poly(n))."""
+def tail_bounds(n, lg):
+    """R[m] = sum_{m' >= m} C(n-1, m') (2|lambda^g|)^m'  bounds the magnitude of all orbit terms with
+    m' >= m: the orbits of level m' contribute sum_c C(m'-1,c-1)C(n-m',c) = C(n-1,m') terms, each a
+    sum over column state paths of products with |alpha|_1 |beta|_inf <= 2 per linked column and <= 1
+    otherwise, stochastic transfers and factors h, 1-h in [0,1]."""
+    x = 2.0 * abs(lg)
+    R = np.zeros(n + 1)
+    for m in range(n - 1, 0, -1):
+        R[m] = R[m + 1] + comb(n - 1, m) * x ** m
+    return R
+
+
+def fer_poly(n, t, gaps, g, L_B, p_g=ac.PG_BASE, p_b=ac.PB_BASE, p_bar=ac.PBAR_BASE, tol=1e-17, return_kappa=False):
+    """Exact FER for arbitrary within-column gaps and wrap gap g, O(poly(n)).
+    The outer sum over m stops only when the bound tail_bounds()[m] on everything not yet added is
+    at most tol times the partial sum (relative truncation error <= tol, rigorous)."""
     _, _, pi_b, lam, _, P = ac.ge_params(L_B, p_g, p_b, p_bar)
     hk = h_by_weight(n, t, p_g, p_b)
     pi_v = np.array([1 - pi_b, pi_b]); one_v = np.ones(2)
@@ -94,10 +108,11 @@ def fer_poly(n, t, gaps, g, L_B, p_g=ac.PG_BASE, p_b=ac.PB_BASE, p_bar=ac.PBAR_B
     total = orbit(0, 0, 0, n)
     abs_sum = abs(total)
     lg = lam ** g
+    R = tail_bounds(n, lg)
     for m in range(1, n):
-        lm = lg ** m
-        if abs(lm) < tol:
+        if R[m] <= tol * abs(total):
             break
+        lm = lg ** m
         for c in range(1, min(m, n - m) + 1):
             term = comb(m - 1, c - 1) * comb(n - m, c) * lm * orbit(c, m - c, c, n - m - c)
             total += term

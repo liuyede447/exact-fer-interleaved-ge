@@ -9,9 +9,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent)); sys.path.insert(0, str(HERE))
 import advanced_compute as ac  # noqa: E402
-from poly_exact import h_by_weight, type_transfer, apply_axis, binom_row  # noqa: E402
+from poly_exact import h_by_weight, type_transfer, apply_axis, binom_row, tail_bounds  # noqa: E402
 
-def success_with_bound(n, t, gaps, g, L_B, p_g=ac.PG_BASE, p_b=ac.PB_BASE, p_bar=ac.PBAR_BASE, tol=1e-30):
+def success_with_bound(n, t, gaps, g, L_B, p_g=ac.PG_BASE, p_b=ac.PB_BASE, p_bar=ac.PBAR_BASE, tol=1e-17):
     _, _, pi_b, lam, _, P = ac.ge_params(L_B, p_g, p_b, p_bar)
     hk = h_by_weight(n, t, p_g, p_b)
     pi_v = np.array([1 - pi_b, pi_b]); one_v = np.ones(2)
@@ -40,9 +40,10 @@ def success_with_bound(n, t, gaps, g, L_B, p_g=ac.PG_BASE, p_b=ac.PB_BASE, p_bar
         return float(np.sum(alpha * f)), float(np.sum(np.abs(alpha) * fa))
     S, A = orbit(0, 0, 0, n)
     lg = lam ** g
+    R = tail_bounds(n, lg)
     for m in range(1, n):
+        if R[m] <= tol * abs(S): break
         lm = lg ** m
-        if abs(lm) < tol: break
         for c in range(1, min(m, n - m) + 1):
             o, oa = orbit(c, m - c, c, n - m - c)
             coef = comb(m - 1, c - 1) * comb(n - m, c) * lm

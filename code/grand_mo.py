@@ -143,7 +143,7 @@ def evaluate(code, L_B, p_g, p_b, p_bar, budgets, pool_bits, sb):
     # bounded-distance decoder without interleaving (exact)
     res["BD,D=1"] = fer_no_interleave(n, t, F, L_B, p_g, p_b, p_bar)
     # best block interleaver (contiguous rows, BD) within D_max, endpoints F and deep
-    Ds = [F * m for m in (1, 2, 4, 8, 16, 32, 64, 128, 256) if F * m <= 2048]
+    Ds = [F * m for m in (1, 2, 4, 8, 16, 32, 64, 128, 256, 512) if F * m <= 2048]
     fi = {D: fer_poly_stride(n, t, D, F, 1, L_B, p_g=p_g, p_b=p_b, p_bar=p_bar) for D in Ds}
     res["BD,D=F"] = fi[F]
     Db = min(fi, key=fi.get)
